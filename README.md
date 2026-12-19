@@ -1,9 +1,9 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=4,12,20&height=240&section=header&text=Quote%20Generator&fontSize=56&fontColor=ffffff&fontAlignY=38&animation=twinkling&desc=A%20new%20quote%20with%20every%20click&descSize=20&descAlignY=60" alt="Quote Generator"/>
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=4,12,20&height=240&section=header&text=Quote%20Generator&fontSize=56&fontColor=ffffff&fontAlignY=38&animation=twinkling&desc=A%20new%20quote%20from%20an%20API%20with%20every%20click&descSize=20&descAlignY=60" alt="Quote Generator"/>
 
 <a href="https://github.com/Sujan-Bhandari07/quote-generator">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=1000&color=F472B6&center=true&vCenter=true&width=760&height=45&lines=Click+the+button%2C+get+a+new+quote;Short+words+that+inspire;Built+with+HTML%2C+CSS+and+JavaScript;Simple.+Clean.+No+frameworks." alt="Typing animation"/>
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3000&pause=1000&color=F472B6&center=true&vCenter=true&width=760&height=45&lines=Click+the+button%2C+fetch+a+new+quote;Quotes+delivered+live+from+an+API;Built+with+HTML%2C+CSS+and+JavaScript;Simple.+Clean.+No+frameworks." alt="Typing animation"/>
 </a>
 
 <br/>
@@ -11,6 +11,7 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Quotes API](https://img.shields.io/badge/Data-Quotes%20API-8B5CF6?style=for-the-badge&logo=json&logoColor=white)
 ![No Frameworks](https://img.shields.io/badge/Frameworks-None-16A34A?style=for-the-badge)
 
 <br/>
@@ -25,12 +26,14 @@
 
 ## About
 
-A simple quote generator built with plain **HTML, CSS and JavaScript**. Each time you click the **New Quote** button, a random quote and its author appear on the screen.
+A simple quote generator built with plain **HTML, CSS and JavaScript**. Each time you click the **New Quote** button, the app fetches a random quote and its author from a **public quotes API** and shows it on the screen. There is no backend and no framework.
 
 ## Features
 
-- Shows a random quote and author with one click
-- Avoids showing the same quote twice in a row
+- Fetches a fresh random quote from an API on every click
+- Shows the quote text and its author
+- Loading message while the quote is being fetched
+- Friendly error message if the request fails
 - Clean, centered card layout
 - Responsive on mobile and desktop
 
@@ -53,6 +56,10 @@ A simple quote generator built with plain **HTML, CSS and JavaScript**. Each tim
     <td><img src="https://skillicons.dev/icons?i=js&theme=dark" alt="JavaScript"/></td>
   </tr>
   <tr>
+    <td><b>Data</b></td>
+    <td>Public quotes API, fetched with the browser's <code>fetch</code></td>
+  </tr>
+  <tr>
     <td><b>Tools</b></td>
     <td><img src="https://skillicons.dev/icons?i=git,github,vscode&theme=dark" alt="Tools"/></td>
   </tr>
@@ -71,7 +78,7 @@ git clone https://github.com/Sujan-Bhandari07/quote-generator.git
 cd quote-generator
 ```
 
-There is nothing to install. Open `index.html` in your browser, or use a local server such as the VS Code Live Server extension.
+There is nothing to install and no API key to set up. Open `index.html` in your browser, or use a local server such as the VS Code Live Server extension. You need an internet connection, because the quotes come from the API.
 
 ## Project Structure
 
@@ -88,48 +95,56 @@ quote-generator/
 
 ## How It Works
 
-1. The quotes are stored in a JavaScript array of objects.
-2. When the user clicks **New Quote**, JavaScript picks a random item from the array.
-3. The quote text and author are written into the page.
+1. The user clicks **New Quote**.
+2. JavaScript sends a request to the quotes API with `fetch`.
+3. The API replies with a random quote in JSON format.
+4. The quote text and author are written into the page.
+
+The example below uses the free DummyJSON quotes endpoint:
 
 ```js
-const quotes = [
-  { text: "Your quote goes here.", author: "Author Name" },
-  { text: "Another quote goes here.", author: "Another Author" },
-  // add more quotes
-];
-
 const quoteEl = document.getElementById("quote");
 const authorEl = document.getElementById("author");
-let lastIndex = -1;
 
-function newQuote() {
-  let index;
-  do {
-    index = Math.floor(Math.random() * quotes.length);
-  } while (index === lastIndex && quotes.length > 1);
+async function newQuote() {
+  quoteEl.textContent = "Loading...";
+  authorEl.textContent = "";
 
-  lastIndex = index;
-  quoteEl.textContent = quotes[index].text;
-  authorEl.textContent = "— " + quotes[index].author;
+  try {
+    const response = await fetch("https://dummyjson.com/quotes/random");
+    if (!response.ok) throw new Error("Request failed");
+
+    const data = await response.json();
+    quoteEl.textContent = data.quote;
+    authorEl.textContent = "— " + data.author;
+  } catch (error) {
+    quoteEl.textContent = "Could not load a quote. Please try again.";
+    console.error(error);
+  }
 }
 
 document.getElementById("new-quote").addEventListener("click", newQuote);
-newQuote(); // show a quote when the page loads
+newQuote(); // load a quote when the page opens
 ```
 
-> [!TIP]
-> To add more quotes, add another `{ text, author }` object to the `quotes` array.
-
 > [!NOTE]
-> If your app fetches quotes from an API instead of using a local array, update this section to match.
+> Different quote APIs return different field names. If your API is not DummyJSON, change the URL and the fields (`data.quote`, `data.author`) to match its response.
+
+## API
+
+| Detail | Value |
+|:--|:--|
+| Endpoint | `https://dummyjson.com/quotes/random` |
+| Method | `GET` |
+| Auth | None |
+| Response | `{ "id": 1, "quote": "...", "author": "..." }` |
 
 ## Roadmap
 
 - [ ] Copy quote button
 - [ ] Share on X button
 - [ ] Fade animation between quotes
-- [ ] Quote categories
+- [ ] Spinner instead of the loading text
 - [ ] Dark mode
 
 ## Contributing
